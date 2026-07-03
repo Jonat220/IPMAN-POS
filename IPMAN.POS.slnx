@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="IPMAN.Application/IPMAN.Application.csproj" />
+  <Project Path="IPMAN.Domain/IPMAN.Domain.csproj" />
+  <Project Path="IPMAN.Infrastructure/IPMAN.Infrastructure.csproj" />
+  <Project Path="IPMAN.POS.UI/IPMAN.POS.UI.csproj" />
+</Solution>

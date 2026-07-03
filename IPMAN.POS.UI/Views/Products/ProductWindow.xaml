@@ -1,0 +1,122 @@
+﻿<Window x:Class="IPMAN.POS.UI.Views.Products.ProductWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Product Management"
+        Height="700"
+        Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F7FA">
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="70"/>
+            <RowDefinition Height="220"/>
+            <RowDefinition Height="70"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Product Management"
+                   FontSize="28"
+                   FontWeight="Bold"/>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,15,0">
+                <TextBlock Text="Barcode"/>
+                <TextBox x:Name="BarcodeTextBox"
+                 Style="{StaticResource ModernTextBoxStyle}"/>
+
+                <TextBlock Text="Product Name"/>
+                <TextBox x:Name="ProductNameTextBox"
+                 Style="{StaticResource ModernTextBoxStyle}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="0,0,15,0">
+                <TextBlock Text="Category"/>
+                <ComboBox x:Name="CategoryComboBox"
+                  Height="40"
+                  Margin="0,0,10,15"/>
+
+                <TextBlock Text="Cost Price"/>
+                <TextBox x:Name="CostPriceTextBox"
+                 Style="{StaticResource ModernTextBoxStyle}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Selling Price"/>
+                <TextBox x:Name="SellingPriceTextBox"
+                 Style="{StaticResource ModernTextBoxStyle}"/>
+
+                <TextBlock Text="Stock Quantity"/>
+                <TextBox x:Name="StockQuantityTextBox"
+                 Style="{StaticResource ModernTextBoxStyle}"/>
+
+                <TextBlock Text="Reorder Level"/>
+                <TextBox x:Name="ReorderLevelTextBox"
+                 Style="{StaticResource ModernTextBoxStyle}"/>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal">
+            <Button Content="Add"
+                Width="120"
+                Margin="0,0,10,0"
+                Style="{StaticResource PrimaryButtonStyle}"
+                Click="AddButton_Click"/>
+
+    <Button Content="Update"
+        Width="120"
+        Margin="0,0,10,0"
+        Style="{StaticResource PrimaryButtonStyle}"
+        Click="UpdateButton_Click"/>
+
+    <Button Content="Delete"
+        Width="120"
+        Margin="0,0,10,0"
+        Style="{StaticResource DangerButtonStyle}"
+        Click="DeleteButton_Click"/>
+
+    <Button Content="Clear"
+        Width="120"
+        Margin="0,0,10,0"
+        Style="{StaticResource PrimaryButtonStyle}"
+        Click="ClearButton_Click"/>
+        
+     </StackPanel>
+
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBox x:Name="SearchTextBox"
+             Width="300"
+             HorizontalAlignment="Left"
+             Style="{StaticResource ModernTextBoxStyle}"/>
+
+            <DataGrid x:Name="ProductsDataGrid"
+          Grid.Row="1"
+          AutoGenerateColumns="False"
+          IsReadOnly="True"
+          SelectionChanged="ProductsDataGrid_SelectionChanged">
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" Width="130"/>
+                    <DataGridTextColumn Header="Product Name" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Category" Binding="{Binding Category.Name}" Width="150"/>
+                    <DataGridTextColumn Header="Cost" Binding="{Binding CostPrice}" Width="100"/>
+                    <DataGridTextColumn Header="Selling" Binding="{Binding SellingPrice}" Width="100"/>
+                    <DataGridTextColumn Header="Stock" Binding="{Binding QuantityInStock}" Width="80"/>
+                    <DataGridTextColumn Header="Reorder" Binding="{Binding ReorderLevel}" Width="80"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+    </Grid>
+</Window>
