@@ -20,6 +20,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Supplier> Suppliers { get; set; }
 
+    public DbSet<StockMovement> StockMovements { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

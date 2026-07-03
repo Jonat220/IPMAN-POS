@@ -40,4 +40,11 @@ public partial class DashboardWindow : Window
 
         productWindow.ShowDialog();
     }
+    private void InventoryButton_Click(object sender, RoutedEventArgs e)
+    {
+        var inventoryWindow = App.AppHost.Services
+            .GetRequiredService<Inventory.InventoryWindow>();
+
+        inventoryWindow.ShowDialog();
+    }
 }

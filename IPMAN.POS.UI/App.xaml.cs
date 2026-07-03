@@ -35,13 +35,17 @@ public partial class App : System.Windows.Application
 
                 services.AddScoped<IDashboardService, DashboardService>();
 
-                services.AddSingleton<Views.LoginWindow>();
-                services.AddSingleton<Views.Dashboard.DashboardWindow>();
+                services.AddScoped<IInventoryService, InventoryService>();
+
+                services.AddTransient<Views.LoginWindow>();
+                services.AddTransient<Views.Dashboard.DashboardWindow>();
 
                 services.AddTransient<Views.Categories.CategoryWindow>();
                 services.AddTransient<Views.Products.ProductWindow>();
 
                 services.AddTransient<Views.Products.ProductWindow>();
+
+                services.AddTransient<Views.Inventory.InventoryWindow>();
             })
             .Build();
     }

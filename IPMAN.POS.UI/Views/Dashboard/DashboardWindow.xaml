@@ -28,7 +28,7 @@
         Margin="15,5"
         Height="40"
         Click="CategoriesButton_Click"/>
-            <Button Content="Inventory" Margin="15,5" Height="40"/>
+            <Button Content="Inventory" Margin="15,5" Height="40" Click="InventoryButton_Click"/>
             <Button Content="Suppliers" Margin="15,5" Height="40"/>
             <Button Content="Reports" Margin="15,5" Height="40"/>
             <Button Content="Users" Margin="15,5" Height="40"/>
