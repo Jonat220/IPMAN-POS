@@ -6,6 +6,10 @@ public interface IProductService
 {
     Task<List<Product>> GetAllAsync();
 
+    Task<List<Product>> SearchAsync(string searchText);
+
+    Task<bool> BarcodeExistsAsync(string barcode);
+
     Task AddAsync(Product product);
 
     Task UpdateAsync(Product product);

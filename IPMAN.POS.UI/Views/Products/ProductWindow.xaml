@@ -98,7 +98,8 @@
             <TextBox x:Name="SearchTextBox"
              Width="300"
              HorizontalAlignment="Left"
-             Style="{StaticResource ModernTextBoxStyle}"/>
+             Style="{StaticResource ModernTextBoxStyle}"
+             TextChanged="SearchTextBox_TextChanged"/>
 
             <DataGrid x:Name="ProductsDataGrid"
           Grid.Row="1"

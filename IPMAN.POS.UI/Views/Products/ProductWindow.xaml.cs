@@ -19,6 +19,7 @@ public partial class ProductWindow : Window
         _categoryService = categoryService;
 
         LoadData();
+        BarcodeTextBox.Text = GenerateBarcode();
     }
 
     private async void LoadData()
@@ -35,6 +36,15 @@ public partial class ProductWindow : Window
         if (!ValidateProductInput(out decimal costPrice, out decimal sellingPrice, out int stockQuantity, out int reorderLevel))
             return;
 
+        if (await _productService.BarcodeExistsAsync(BarcodeTextBox.Text.Trim()))
+        {
+            MessageBox.Show("A product with this barcode already exists.", "Duplicate Barcode",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+
+            BarcodeTextBox.Focus();
+            return;
+        }
+
         var product = new Product
         {
             Barcode = BarcodeTextBox.Text.Trim(),
@@ -50,7 +60,8 @@ public partial class ProductWindow : Window
 
         await _productService.AddAsync(product);
 
-        MessageBox.Show("Product added successfully.");
+        MessageBox.Show($"Product '{product.Name}' added successfully.", "Success",
+            MessageBoxButton.OK, MessageBoxImage.Information);
 
         ClearControls();
         LoadData();
@@ -77,7 +88,8 @@ public partial class ProductWindow : Window
 
         await _productService.UpdateAsync(_selectedProduct);
 
-        MessageBox.Show("Product updated successfully.");
+        MessageBox.Show($"Product '{_selectedProduct.Name}' updated successfully.", "Success",
+            MessageBoxButton.OK, MessageBoxImage.Information);
 
         ClearControls();
         LoadData();
@@ -87,13 +99,27 @@ public partial class ProductWindow : Window
     {
         if (_selectedProduct == null)
         {
-            MessageBox.Show("Please select a product.");
+            MessageBox.Show("Please select a product.", "No Selection",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+
             return;
         }
 
+        var result = MessageBox.Show(
+            $"Are you sure you want to delete '{_selectedProduct.Name}'?",
+            "Delete Product",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        string productName = _selectedProduct.Name;
+
         await _productService.DeleteAsync(_selectedProduct);
 
-        MessageBox.Show("Product deleted successfully.");
+        MessageBox.Show($"'{productName}' has been deleted.", "Product Deleted",
+            MessageBoxButton.OK, MessageBoxImage.Information);
 
         ClearControls();
         LoadData();
@@ -168,7 +194,8 @@ public partial class ProductWindow : Window
 
     private void ClearControls()
     {
-        BarcodeTextBox.Clear();
+        BarcodeTextBox.Text = GenerateBarcode();
+
         ProductNameTextBox.Clear();
         CostPriceTextBox.Clear();
         SellingPriceTextBox.Clear();
@@ -179,6 +206,24 @@ public partial class ProductWindow : Window
         ProductsDataGrid.SelectedItem = null;
         _selectedProduct = null;
 
-        BarcodeTextBox.Focus();
+        ProductNameTextBox.Focus();
+    }
+
+    private string GenerateBarcode()
+    {
+        return DateTime.Now.ToString("yyMMddHHmmssfff");
+    }
+
+    private async void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        string searchText = SearchTextBox.Text.Trim();
+
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            ProductsDataGrid.ItemsSource = await _productService.GetAllAsync();
+            return;
+        }
+
+        ProductsDataGrid.ItemsSource = await _productService.SearchAsync(searchText);
     }
 }

@@ -16,9 +16,20 @@ public class ProductService : IProductService
 
     public async Task<List<Product>> GetAllAsync()
     {
+
         return await _context.Products
             .Include(p => p.Category)
             .Where(p => p.IsActive)
+            .OrderBy(p => p.Name)
+            .ToListAsync();
+    }
+    public async Task<List<Product>> SearchAsync(string searchText)
+    {
+        return await _context.Products
+            .Include(p => p.Category)
+            .Where(p => p.IsActive &&
+                   (p.Name.Contains(searchText) ||
+                    p.Barcode.Contains(searchText)))
             .OrderBy(p => p.Name)
             .ToListAsync();
     }
@@ -40,5 +51,10 @@ public class ProductService : IProductService
         product.IsActive = false;
 
         await _context.SaveChangesAsync();
+    }
+    public async Task<bool> BarcodeExistsAsync(string barcode)
+    {
+        return await _context.Products
+            .AnyAsync(p => p.Barcode == barcode && p.IsActive);
     }
 }
