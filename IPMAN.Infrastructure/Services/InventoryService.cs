@@ -34,6 +34,13 @@ public class InventoryService : IInventoryService
                 break;
 
             case StockMovementTypes.StockOut:
+
+                if (product.QuantityInStock < quantity)
+                {
+                    throw new Exception(
+                        $"Insufficient stock.\n\nAvailable: {product.QuantityInStock}");
+                }
+
                 product.QuantityInStock -= quantity;
                 break;
 

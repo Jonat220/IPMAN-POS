@@ -57,17 +57,30 @@ public partial class InventoryWindow : Window
             return;
         }
 
-        await _inventoryService.SaveMovementAsync(
-    (int)ProductComboBox.SelectedValue,
-    MovementTypeComboBox.SelectedItem!.ToString()!,
-    quantity,
-    ReasonTextBox.Text.Trim());
+        try
+        {
+            await _inventoryService.SaveMovementAsync(
+                (int)ProductComboBox.SelectedValue,
+                MovementTypeComboBox.SelectedItem!.ToString()!,
+                quantity,
+                ReasonTextBox.Text.Trim());
 
-        MessageBox.Show(
-            "Stock movement saved successfully.",
-            "Success",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+            MessageBox.Show(
+                "Stock movement saved successfully.",
+                "Success",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                ex.Message,
+                "Inventory Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return;
+        }
 
         QuantityTextBox.Clear();
         ReasonTextBox.Clear();
