@@ -6,6 +6,7 @@ public interface IProductService
 {
     Task<List<Product>> GetAllAsync();
 
+    Task<Product?> GetByBarcodeAsync(string barcode);
     Task<List<Product>> SearchAsync(string searchText);
 
     Task<bool> BarcodeExistsAsync(string barcode);

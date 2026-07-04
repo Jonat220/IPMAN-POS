@@ -57,4 +57,11 @@ public class ProductService : IProductService
         return await _context.Products
             .AnyAsync(p => p.Barcode == barcode && p.IsActive);
     }
+    public async Task<Product?> GetByBarcodeAsync(string barcode)
+    {
+        return await _context.Products
+            .FirstOrDefaultAsync(p =>
+                p.Barcode == barcode &&
+                p.IsActive);
+    }
 }
