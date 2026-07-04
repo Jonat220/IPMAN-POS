@@ -26,7 +26,6 @@
   <ItemGroup>
     <Folder Include="Assets\" />
     <Folder Include="Controls\" />
-    <Folder Include="Themes\" />
     <Folder Include="Views\Products\Barcode\" />
     <Folder Include="Views\Products\Category\" />
     <Folder Include="Views\Products\Cost Price\" />
