@@ -47,4 +47,11 @@ public partial class DashboardWindow : Window
 
         inventoryWindow.ShowDialog();
     }
+    private void POSButton_Click(object sender, RoutedEventArgs e)
+    {
+        var posWindow = App.AppHost.Services
+            .GetRequiredService<POS.POSWindow>();
+
+        posWindow.ShowDialog();
+    }
 }

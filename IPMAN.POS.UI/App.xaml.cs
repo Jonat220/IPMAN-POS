@@ -46,6 +46,8 @@ public partial class App : System.Windows.Application
                 services.AddTransient<Views.Products.ProductWindow>();
 
                 services.AddTransient<Views.Inventory.InventoryWindow>();
+
+                services.AddTransient<Views.POS.POSWindow>();
             })
             .Build();
     }
