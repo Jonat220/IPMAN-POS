@@ -1,10 +1,8 @@
-﻿using IPMAN.Domain.Entities;
+﻿using IPMAN.Application.Models;
 
 namespace IPMAN.Application.Services;
 
 public interface ISaleService
 {
-    Task CompleteSaleAsync(
-        Sale sale,
-        List<SaleItem> saleItems);
+    Task<bool> CompleteSaleAsync(SaleRequest request);
 }

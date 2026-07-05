@@ -1,7 +1,7 @@
-﻿using IPMAN.Application.Services;
+﻿using IPMAN.Application.Models;
+using IPMAN.Application.Services;
 using IPMAN.Domain.Entities;
 using IPMAN.Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace IPMAN.Infrastructure.Services;
 
@@ -14,40 +14,59 @@ public class SaleService : ISaleService
         _context = context;
     }
 
-    public async Task CompleteSaleAsync(
-        Sale sale,
-        List<SaleItem> saleItems)
+    public async Task<bool> CompleteSaleAsync(SaleRequest request)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
 
         try
         {
-            // Save Sale
-            _context.Sales.Add(sale);
-            await _context.SaveChangesAsync();
-
-            foreach (var item in saleItems)
+            var sale = new Sale
             {
-                item.SaleId = sale.Id;
+                SaleNumber = $"INV-{DateTime.Now:yyyyMMddHHmmss}",
+                SaleDate = DateTime.Now,
+                CashReceived = request.CashReceived
+            };
 
-                _context.SaleItems.Add(item);
+            decimal totalAmount = 0;
 
-                var product = await _context.Products.FindAsync(item.ProductId);
+            foreach (var requestItem in request.Items)
+            {
+                var product = await _context.Products.FindAsync(requestItem.ProductId);
 
                 if (product == null)
                     throw new Exception("Product not found.");
 
-                product.QuantityInStock -= item.Quantity;
+                if (product.QuantityInStock < requestItem.Quantity)
+                    throw new Exception($"Not enough stock for {product.Name}.");
+
+                var lineTotal = product.SellingPrice * requestItem.Quantity;
+
+                sale.SaleItems.Add(new SaleItem
+                {
+                    ProductId = product.Id,
+                    Quantity = requestItem.Quantity,
+                    UnitPrice = product.SellingPrice,
+                    LineTotal = lineTotal
+                });
+
+                product.QuantityInStock -= requestItem.Quantity;
+                totalAmount += lineTotal;
             }
 
-            await _context.SaveChangesAsync();
+            sale.TotalAmount = totalAmount;
+            sale.ChangeGiven = request.CashReceived - totalAmount;
 
+            _context.Sales.Add(sale);
+
+            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
+
+            return true;
         }
         catch
         {
             await transaction.RollbackAsync();
-            throw;
+            return false;
         }
     }
 }
