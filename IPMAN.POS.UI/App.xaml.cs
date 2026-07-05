@@ -48,6 +48,8 @@ public partial class App : System.Windows.Application
                 services.AddTransient<Views.Inventory.InventoryWindow>();
 
                 services.AddTransient<Views.POS.POSWindow>();
+
+                services.AddScoped<ISaleService, SaleService>();
             })
             .Build();
     }

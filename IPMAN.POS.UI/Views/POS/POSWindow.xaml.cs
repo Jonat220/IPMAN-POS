@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using IPMAN.Domain.Entities;
 
 namespace IPMAN.POS.UI.Views.POS;
 
@@ -12,10 +13,16 @@ public partial class POSWindow : Window
 {
     private readonly IProductService _productService;
     private readonly ObservableCollection<CartItem> _cart = new();
+    private readonly ISaleService _saleService;
 
-    public POSWindow(IProductService productService)
+    public POSWindow(
+    IProductService productService,
+    ISaleService saleService)
     {
         InitializeComponent();
+
+        _productService = productService;
+        _saleService = saleService;
 
         _productService = productService;
         CartDataGrid.ItemsSource = _cart;
@@ -93,7 +100,7 @@ public partial class POSWindow : Window
         UpdateChange();
     }
 
-    private void CompleteSaleButton_Click(object sender, RoutedEventArgs e)
+    private async void CompleteSaleButton_Click(object sender, RoutedEventArgs e)
     {
         if (_cart.Count == 0)
         {
@@ -125,9 +132,28 @@ public partial class POSWindow : Window
             return;
         }
 
-        MessageBox.Show("Sale validation successful!",
-            "Ready",
+        var sale = new Sale
+        {
+            SaleNumber = $"INV-{DateTime.Now:yyyyMMddHHmmss}",
+            SaleDate = DateTime.Now,
+            TotalAmount = total,
+            CashReceived = cashReceived,
+            ChangeGiven = cashReceived - total
+        };
+
+        var saleItems = _cart.Select(item => new SaleItem
+        {
+            ProductId = item.ProductId,
+            Quantity = item.Quantity,
+            UnitPrice = item.UnitPrice,
+            LineTotal = item.LineTotal
+        }).ToList();
+
+        await _saleService.CompleteSaleAsync(sale, saleItems);
+
+        MessageBox.Show(
+            "Sale completed successfully! 🎉",
+            "Success",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
     }
-}

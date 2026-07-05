@@ -22,6 +22,10 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<StockMovement> StockMovements { get; set; }
 
+    public DbSet<Sale> Sales { get; set; }
+
+    public DbSet<SaleItem> SaleItems { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
