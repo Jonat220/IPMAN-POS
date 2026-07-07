@@ -52,10 +52,13 @@ public class ProductService : IProductService
 
         await _context.SaveChangesAsync();
     }
-    public async Task<bool> BarcodeExistsAsync(string barcode)
+    public async Task<bool> BarcodeExistsAsync(string barcode, int? excludeProductId = null)
     {
         return await _context.Products
-            .AnyAsync(p => p.Barcode == barcode && p.IsActive);
+            .AnyAsync(p =>
+                p.Barcode == barcode &&
+                p.IsActive &&
+                (!excludeProductId.HasValue || p.Id != excludeProductId.Value));
     }
     public async Task<Product?> GetByBarcodeAsync(string barcode)
     {

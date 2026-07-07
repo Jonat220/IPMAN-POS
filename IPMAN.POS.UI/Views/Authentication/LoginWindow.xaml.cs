@@ -1,5 +1,6 @@
-﻿using IPMAN.POS.UI.Views.Dashboard;
-using IPMAN.Application.Services;
+﻿using IPMAN.Application.Services;
+using IPMAN.POS.UI.Views.Dashboard;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 
 namespace IPMAN.POS.UI.Views;
@@ -7,16 +8,12 @@ namespace IPMAN.POS.UI.Views;
 public partial class LoginWindow : Window
 {
     private readonly IAuthenticationService _authenticationService;
-    private readonly DashboardWindow _dashboardWindow;
 
-    public LoginWindow(
-        IAuthenticationService authenticationService,
-        DashboardWindow dashboardWindow)
+    public LoginWindow(IAuthenticationService authenticationService)
     {
         InitializeComponent();
 
         _authenticationService = authenticationService;
-        _dashboardWindow = dashboardWindow;
     }
 
     private async void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -24,7 +21,9 @@ public partial class LoginWindow : Window
         ErrorTextBlock.Text = "";
 
         string username = UsernameTextBox.Text.Trim();
-        string password = PasswordBox.Password;
+        string password = ShowPasswordCheckBox.IsChecked == true
+            ? PasswordTextBox.Text
+            : PasswordBox.Password;
 
         if (string.IsNullOrWhiteSpace(username) ||
             string.IsNullOrWhiteSpace(password))
@@ -41,8 +40,37 @@ public partial class LoginWindow : Window
             return;
         }
 
-        _dashboardWindow.Show();
+        var dashboardWindow = App.AppHost.Services
+            .GetRequiredService<DashboardWindow>();
+
+        dashboardWindow.Show();
         Close();
+    }
+
+    private void ShowPasswordCheckBox_Checked(object sender, RoutedEventArgs e)
+    {
+        PasswordTextBox.Text = PasswordBox.Password;
+        PasswordBox.Visibility = Visibility.Collapsed;
+        PasswordTextBox.Visibility = Visibility.Visible;
+        PasswordTextBox.Focus();
+    }
+
+    private void ShowPasswordCheckBox_Unchecked(object sender, RoutedEventArgs e)
+    {
+        PasswordBox.Password = PasswordTextBox.Text;
+        PasswordTextBox.Visibility = Visibility.Collapsed;
+        PasswordBox.Visibility = Visibility.Visible;
+        PasswordBox.Focus();
+    }
+
+    private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        PasswordTextBox.Text = PasswordBox.Password;
+    }
+
+    private void PasswordTextBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        PasswordBox.Password = PasswordTextBox.Text;
     }
 
     private void ExitButton_Click(object sender, RoutedEventArgs e)

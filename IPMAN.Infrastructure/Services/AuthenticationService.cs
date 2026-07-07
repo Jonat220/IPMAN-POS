@@ -8,10 +8,14 @@ namespace IPMAN.Infrastructure.Services;
 public class AuthenticationService : IAuthenticationService
 {
     private readonly ApplicationDbContext _context;
+    private readonly UserSession _userSession;
 
-    public AuthenticationService(ApplicationDbContext context)
+    public AuthenticationService(
+        ApplicationDbContext context,
+        UserSession userSession)
     {
         _context = context;
+        _userSession = userSession;
     }
 
     public async Task<bool> LoginAsync(string username, string password)
@@ -23,9 +27,16 @@ public class AuthenticationService : IAuthenticationService
         if (user == null)
             return false;
 
-        return PasswordHasher.VerifyPassword(
+        bool isValidPassword = PasswordHasher.VerifyPassword(
             password,
             user.PasswordHash,
             user.PasswordSalt);
+
+        if (!isValidPassword)
+            return false;
+
+        _userSession.CurrentUser = user;
+
+        return true;
     }
 }

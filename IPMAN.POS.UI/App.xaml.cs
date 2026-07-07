@@ -50,6 +50,24 @@ public partial class App : System.Windows.Application
                 services.AddTransient<Views.POS.POSWindow>();
 
                 services.AddScoped<ISaleService, SaleService>();
+
+                services.AddTransient<Views.Sales.SalesHistoryWindow>();
+
+                services.AddTransient<Views.Sales.SaleDetailsWindow>();
+
+                services.AddTransient<Views.Receipts.ReceiptWindow>();
+
+                services.AddTransient<Views.Reports.ReportsWindow>();
+
+                services.AddScoped<IReportService, ReportService>();
+
+                services.AddScoped<IUserService, UserService>();
+
+                services.AddTransient<Views.Users.UserManagementWindow>();
+
+                services.AddTransient<Views.Users.AddUserWindow>();
+
+                services.AddSingleton<UserSession>();
             })
             .Build();
     }

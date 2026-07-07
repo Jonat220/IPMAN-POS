@@ -43,7 +43,16 @@ public partial class CategoryWindow : Window
             return;
         }
 
-        await _categoryService.AddAsync(name);
+        try
+        {
+            await _categoryService.AddAsync(name);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Duplicate Category",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
 
         CategoryNameTextBox.Clear();
         LoadCategories();
@@ -74,10 +83,20 @@ public partial class CategoryWindow : Window
             return;
         }
 
+        var result = MessageBox.Show(
+            $"Are you sure you want to delete '{_selectedCategory.Name}'?",
+            "Confirm Delete",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
         await _categoryService.DeleteAsync(_selectedCategory);
 
         CategoryNameTextBox.Clear();
         _selectedCategory = null;
+
         LoadCategories();
     }
 

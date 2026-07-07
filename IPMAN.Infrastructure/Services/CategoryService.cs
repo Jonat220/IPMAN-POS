@@ -17,12 +17,21 @@ public class CategoryService : ICategoryService
     public async Task<List<Category>> GetAllAsync()
     {
         return await _context.Categories
+            .Where(c => c.IsActive)
             .OrderBy(c => c.Name)
             .ToListAsync();
     }
 
     public async Task AddAsync(string name)
     {
+        name = name.Trim();
+
+        bool exists = await _context.Categories
+            .AnyAsync(c => c.Name.ToLower() == name.ToLower() && c.IsActive);
+
+        if (exists)
+            throw new Exception("A category with this name already exists.");
+
         var category = new Category
         {
             Name = name,

@@ -114,7 +114,15 @@
             <Button Content="Cancel Sale"
                     Width="180"
                     Height="55"
-                    Style="{StaticResource DangerButtonStyle}"/>
+                    Style="{StaticResource DangerButtonStyle}"
+                    Click="CancelSaleButton_Click"/>
+
+            <Button Content="Remove Item"
+                    Width="180"
+                    Height="55"
+                    Margin="15,0,0,0"
+                    Style="{StaticResource DangerButtonStyle}"
+                    Click="RemoveItemButton_Click"/>
         </StackPanel>
     </Grid>
 </Window>

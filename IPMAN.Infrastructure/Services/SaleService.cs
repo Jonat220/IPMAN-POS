@@ -2,6 +2,7 @@
 using IPMAN.Application.Services;
 using IPMAN.Domain.Entities;
 using IPMAN.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace IPMAN.Infrastructure.Services;
 
@@ -14,7 +15,7 @@ public class SaleService : ISaleService
         _context = context;
     }
 
-    public async Task<bool> CompleteSaleAsync(SaleRequest request)
+    public async Task<Sale?> CompleteSaleAsync(SaleRequest request)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -61,12 +62,25 @@ public class SaleService : ISaleService
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            return true;
+            return sale;
         }
         catch
         {
             await transaction.RollbackAsync();
-            return false;
+            return null;
         }
+    }
+    public async Task<List<Sale>> GetAllSalesAsync()
+    {
+        return await _context.Sales
+            .OrderByDescending(s => s.SaleDate)
+            .ToListAsync();
+    }
+    public async Task<List<SaleItem>> GetSaleItemsAsync(int saleId)
+    {
+        return await _context.SaleItems
+            .Where(s => s.SaleId == saleId)
+            .Include(s => s.Product)
+            .ToListAsync();
     }
 }

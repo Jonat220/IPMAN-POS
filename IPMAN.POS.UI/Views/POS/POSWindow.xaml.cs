@@ -1,6 +1,7 @@
 ﻿using IPMAN.Application.Models;
 using IPMAN.Application.Services;
 using IPMAN.POS.UI.Models;
+using IPMAN.POS.UI.Views.Receipts;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -14,13 +15,15 @@ public partial class POSWindow : Window
     private readonly IProductService _productService;
     private readonly ISaleService _saleService;
     private readonly ObservableCollection<CartItem> _cart = new();
+    private readonly UserSession _userSession;
 
-    public POSWindow(IProductService productService, ISaleService saleService)
+    public POSWindow(IProductService productService, ISaleService saleService, UserSession userSession)
     {
         InitializeComponent();
 
         _productService = productService;
         _saleService = saleService;
+        _userSession = userSession;
 
         CartDataGrid.ItemsSource = _cart;
         BarcodeTextBox.Focus();
@@ -50,11 +53,37 @@ public partial class POSWindow : Window
 
         if (existingItem != null)
         {
+            if (existingItem.Quantity + 1 > product.QuantityInStock)
+            {
+                MessageBox.Show(
+                    "Not enough stock available for this product.",
+                    "Stock Limit",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                BarcodeTextBox.Clear();
+                BarcodeTextBox.Focus();
+                return;
+            }
+
             existingItem.Quantity++;
             CartDataGrid.Items.Refresh();
         }
         else
         {
+            if (product.QuantityInStock <= 0)
+            {
+                MessageBox.Show(
+                    "This product is out of stock.",
+                    "Out of Stock",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                BarcodeTextBox.Clear();
+                BarcodeTextBox.Focus();
+                return;
+            }
+
             _cart.Add(new CartItem
             {
                 ProductId = product.Id,
@@ -110,9 +139,10 @@ public partial class POSWindow : Window
             }).ToList()
         };
 
-        bool completed = await _saleService.CompleteSaleAsync(request);
+        var completedSale = await _saleService.CompleteSaleAsync(request);
 
-        if (!completed)
+        if (completedSale == null)
+
         {
             MessageBox.Show("Sale could not be completed. Please check stock and try again.",
                 "Sale Failed",
@@ -121,10 +151,9 @@ public partial class POSWindow : Window
             return;
         }
 
-        MessageBox.Show("Sale completed successfully!",
-            "Success",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        var receiptWindow = new ReceiptWindow(_saleService, _userSession, completedSale);
+
+        receiptWindow.ShowDialog();
 
         StartNewSale();
     }
@@ -166,4 +195,53 @@ public partial class POSWindow : Window
         BarcodeTextBox.Clear();
         BarcodeTextBox.Focus();
     }
+    private void CancelSaleButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cart.Count == 0)
+        {
+            StartNewSale();
+            return;
+        }
+
+        var result = MessageBox.Show(
+            "Are you sure you want to cancel this sale?",
+            "Cancel Sale",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        StartNewSale();
+    }
+    private void RemoveItemButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (CartDataGrid.SelectedItem is not CartItem selectedItem)
+        {
+            MessageBox.Show(
+                "Please select an item to remove.",
+                "No Selection",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            return;
+        }
+
+        var result = MessageBox.Show(
+            $"Remove '{selectedItem.ProductName}' from the cart?",
+            "Remove Item",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        _cart.Remove(selectedItem);
+
+        UpdateTotal();
+        UpdateChange();
+
+        BarcodeTextBox.Focus();
+    }
+    
 }

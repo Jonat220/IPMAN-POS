@@ -78,6 +78,19 @@ public partial class ProductWindow : Window
         if (!ValidateProductInput(out decimal costPrice, out decimal sellingPrice, out int stockQuantity, out int reorderLevel))
             return;
 
+        if (await _productService.BarcodeExistsAsync(
+        BarcodeTextBox.Text.Trim(),
+        _selectedProduct.Id))
+        {
+            MessageBox.Show("Another product already uses this barcode.",
+                "Duplicate Barcode",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            BarcodeTextBox.Focus();
+            return;
+        }
+
         _selectedProduct.Barcode = BarcodeTextBox.Text.Trim();
         _selectedProduct.Name = ProductNameTextBox.Text.Trim();
         _selectedProduct.CategoryId = (int)CategoryComboBox.SelectedValue;
@@ -188,6 +201,41 @@ public partial class ProductWindow : Window
             MessageBox.Show("Enter a valid Reorder Level.");
             return false;
         }
+        if (costPrice < 0)
+        {
+            MessageBox.Show("Cost Price cannot be negative.");
+            return false;
+        }
+
+        if (sellingPrice < 0)
+        {
+            MessageBox.Show("Selling Price cannot be negative.");
+            return false;
+        }
+
+        if (stockQuantity < 0)
+        {
+            MessageBox.Show("Stock Quantity cannot be negative.");
+            return false;
+        }
+
+        if (reorderLevel < 0)
+        {
+            MessageBox.Show("Reorder Level cannot be negative.");
+            return false;
+        }
+
+        if (sellingPrice < costPrice)
+        {
+            var result = MessageBox.Show(
+                "Selling price is lower than cost price. This product may be sold at a loss.\n\nDo you want to continue?",
+                "Selling Below Cost",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result != MessageBoxResult.Yes)
+                return false;
+        }
 
         return true;
     }
@@ -207,6 +255,8 @@ public partial class ProductWindow : Window
         _selectedProduct = null;
 
         ProductNameTextBox.Focus();
+
+        SearchTextBox.Clear();
     }
 
     private string GenerateBarcode()

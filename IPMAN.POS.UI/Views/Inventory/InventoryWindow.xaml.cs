@@ -56,14 +56,25 @@ public partial class InventoryWindow : Window
             MessageBox.Show("Quantity must be greater than zero.");
             return;
         }
+        string movementType = MovementTypeComboBox.SelectedItem!.ToString()!;
+        string reason = ReasonTextBox.Text.Trim();
+
+        if ((movementType == StockMovementTypes.StockOut ||
+             movementType == StockMovementTypes.Adjustment) &&
+            string.IsNullOrWhiteSpace(reason))
+        {
+            MessageBox.Show("Please enter a reason for this stock movement.");
+            ReasonTextBox.Focus();
+            return;
+        }
 
         try
         {
             await _inventoryService.SaveMovementAsync(
                 (int)ProductComboBox.SelectedValue,
-                MovementTypeComboBox.SelectedItem!.ToString()!,
+                movementType,
                 quantity,
-                ReasonTextBox.Text.Trim());
+                reason);
 
             MessageBox.Show(
                 "Stock movement saved successfully.",
@@ -84,6 +95,11 @@ public partial class InventoryWindow : Window
 
         QuantityTextBox.Clear();
         ReasonTextBox.Clear();
+
+        ProductComboBox.SelectedIndex = -1;
+        MovementTypeComboBox.SelectedIndex = 0;
+
+        ProductComboBox.Focus();
 
         LoadData();
     }

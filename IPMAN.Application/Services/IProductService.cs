@@ -9,7 +9,7 @@ public interface IProductService
     Task<Product?> GetByBarcodeAsync(string barcode);
     Task<List<Product>> SearchAsync(string searchText);
 
-    Task<bool> BarcodeExistsAsync(string barcode);
+    Task<bool> BarcodeExistsAsync(string barcode, int? excludeProductId = null);
 
     Task AddAsync(Product product);
 
