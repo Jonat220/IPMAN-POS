@@ -233,6 +233,13 @@ public partial class DashboardWindow : Window
 
         Close();
     }
+    private void SuppliersButton_Click(object sender, RoutedEventArgs e)
+    {
+        var supplierWindow = App.AppHost.Services
+            .GetRequiredService<Views.Suppliers.SupplierWindow>();
+
+        supplierWindow.ShowDialog();
+    }
 
     #endregion
 }

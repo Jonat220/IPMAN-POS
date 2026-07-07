@@ -51,7 +51,8 @@
                 <Button x:Name="SidebarSuppliersButton"
                     Content="🚚  Suppliers"
                     Margin="15,5"
-                    Height="42"/>
+                    Height="42"
+                    Click="SuppliersButton_Click"/>
 
                 <Button x:Name="SidebarSalesHistoryButton"
                     Content="Sales History"

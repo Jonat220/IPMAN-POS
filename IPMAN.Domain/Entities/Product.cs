@@ -23,4 +23,8 @@ public class Product
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public int? SupplierId { get; set; }
+
+    public Supplier? Supplier { get; set; }
 }

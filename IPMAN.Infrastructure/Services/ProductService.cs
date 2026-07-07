@@ -19,6 +19,7 @@ public class ProductService : IProductService
 
         return await _context.Products
             .Include(p => p.Category)
+            .Include(p => p.Supplier)
             .Where(p => p.IsActive)
             .OrderBy(p => p.Name)
             .ToListAsync();
@@ -27,6 +28,7 @@ public class ProductService : IProductService
     {
         return await _context.Products
             .Include(p => p.Category)
+            .Include(p => p.Supplier)
             .Where(p => p.IsActive &&
                    (p.Name.Contains(searchText) ||
                     p.Barcode.Contains(searchText)))

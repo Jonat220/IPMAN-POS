@@ -41,11 +41,12 @@ public partial class App : System.Windows.Application
                 services.AddTransient<Views.Dashboard.DashboardWindow>();
 
                 services.AddTransient<Views.Categories.CategoryWindow>();
-                services.AddTransient<Views.Products.ProductWindow>();
 
                 services.AddTransient<Views.Products.ProductWindow>();
 
                 services.AddTransient<Views.Inventory.InventoryWindow>();
+
+                services.AddTransient<Views.Suppliers.SupplierWindow>();
 
                 services.AddTransient<Views.POS.POSWindow>();
 
@@ -53,9 +54,7 @@ public partial class App : System.Windows.Application
 
                 services.AddTransient<Views.Sales.SalesHistoryWindow>();
 
-                services.AddTransient<Views.Sales.SaleDetailsWindow>();
-
-                services.AddTransient<Views.Receipts.ReceiptWindow>();
+                
 
                 services.AddTransient<Views.Reports.ReportsWindow>();
 
@@ -68,6 +67,10 @@ public partial class App : System.Windows.Application
                 services.AddTransient<Views.Users.AddUserWindow>();
 
                 services.AddSingleton<UserSession>();
+
+                services.AddScoped<ISupplierService, SupplierService>();
+
+
             })
             .Build();
     }

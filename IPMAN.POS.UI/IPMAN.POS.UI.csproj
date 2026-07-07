@@ -36,7 +36,6 @@
     <Folder Include="Views\Products\Selling Price\" />
     <Folder Include="Views\Products\Product Name\" />
     <Folder Include="Views\Settings\" />
-    <Folder Include="Views\Suppliers\" />
   </ItemGroup>
 
   <PropertyGroup>
