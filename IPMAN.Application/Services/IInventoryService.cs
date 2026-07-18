@@ -5,10 +5,11 @@ namespace IPMAN.Application.Services;
 public interface IInventoryService
 {
     Task SaveMovementAsync(
-        int productId,
-        string movementType,
-        int quantity,
-        string reason);
+    int productId,
+    string movementType,
+    int quantity,
+    string reason,
+    int? userId);
 
     Task<List<Product>> GetProductsAsync();
 

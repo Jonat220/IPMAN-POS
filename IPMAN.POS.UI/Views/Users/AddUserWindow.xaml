@@ -16,23 +16,26 @@
             <RowDefinition Height="60"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="👤 Add New User"
-                   FontSize="26"
-                   FontWeight="Bold"
-                   Margin="0,0,0,20"/>
+        <TextBlock x:Name="WindowHeadingTextBlock"
+           Text="👤 Add New User"
+           FontSize="26"
+           FontWeight="Bold"
+           Margin="0,0,0,20"/>
 
         <StackPanel Grid.Row="1">
 
             <TextBlock Text="Full Name"/>
             <TextBox x:Name="FullNameTextBox"
+                     MaxLength="150"
                      Style="{StaticResource ModernTextBoxStyle}"
                      Margin="0,5,0,15"/>
 
             <TextBlock Text="Username"/>
             <TextBox x:Name="UsernameTextBox"
+                     MaxLength="50"
                      Style="{StaticResource ModernTextBoxStyle}"
                      Margin="0,5,0,15"/>
-
+            
             <TextBlock Text="Password"/>
             <PasswordBox x:Name="PasswordBox"
                          Margin="0,5,0,15"
@@ -42,11 +45,10 @@
             <PasswordBox x:Name="ConfirmPasswordBox"
                          Margin="0,5,0,15"
                          Height="35"/>
-
-            <TextBlock Text="Role"/>
+            <TextBlock Text="Role" Margin="0,-5,0,15"/>
             <ComboBox x:Name="RoleComboBox"
-                      Height="35"
-                      Margin="0,5,0,15"
+                      Height="34"
+                      Margin="0,-12,0,15"
                       DisplayMemberPath="Name"/>
 
             <CheckBox x:Name="ActiveCheckBox"
@@ -58,13 +60,15 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right">
 
-            <Button Content="Save"
+            <Button x:Name="SaveUserButton"
+                    Content="Save"
                     Width="100"
                     Margin="0,0,10,0"
                     Style="{StaticResource PrimaryButtonStyle}"
                     Click="SaveButton_Click"/>
 
-            <Button Content="Cancel"
+            <Button x:Name="CancelUserButton"
+                    Content="Cancel"
                     Width="100"
                     Style="{StaticResource DangerButtonStyle}"
                     Click="CancelButton_Click"/>

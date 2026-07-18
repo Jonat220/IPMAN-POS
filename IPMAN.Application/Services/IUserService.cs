@@ -9,11 +9,22 @@ public interface IUserService
 
     Task<List<Role>> GetRolesAsync();
 
-    Task AddAsync(UserRequest request);
+    Task AddAsync(
+        UserRequest request);
 
-    Task<User?> GetByIdAsync(int id);
+    Task<User?> GetByIdAsync(
+        int id);
 
-    Task UpdateAsync(UserRequest request, int userId);
+    Task UpdateAsync(
+        UserRequest request,
+        int userId,
+        int currentUserId);
 
-    Task ToggleStatusAsync(int userId);
+    Task ToggleStatusAsync(
+        int userId,
+        int currentUserId);
+
+    Task ResetPasswordAsync(
+        int userId,
+        string temporaryPassword);
 }

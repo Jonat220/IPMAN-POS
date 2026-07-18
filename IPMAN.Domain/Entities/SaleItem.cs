@@ -14,7 +14,13 @@ public class SaleItem
 
     public int Quantity { get; set; }
 
+    public decimal UnitCost { get; set; }
+
     public decimal UnitPrice { get; set; }
 
     public decimal LineTotal { get; set; }
+
+    public decimal LineCost => UnitCost * Quantity;
+
+    public decimal LineProfit => LineTotal - LineCost;
 }

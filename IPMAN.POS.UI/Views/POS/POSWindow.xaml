@@ -1,128 +1,387 @@
 ﻿<Window x:Class="IPMAN.POS.UI.Views.POS.POSWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="IPMAN POS - Point of Sale"
+        Title="ShopMaster POS - Point of Sale"
+        Icon="pack://application:,,,/IPMAN.POS.UI;component/Assets/Branding/ShopMaster.ico"
         Height="760"
         Width="1250"
+        MinHeight="700"
+        MinWidth="1050"
+        WindowState="Maximized"
+        ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BackgroundBrush}">
 
     <Grid Margin="25">
+
         <Grid.RowDefinitions>
-            <RowDefinition Height="70"/>
-            <RowDefinition Height="80"/>
+            <RowDefinition Height="55"/>
+            <RowDefinition Height="75"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="120"/>
-            <RowDefinition Height="80"/>
+            <RowDefinition Height="170"/>
+            <RowDefinition Height="75"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="🛒 Point of Sale"
+        <!-- Header -->
+        <TextBlock Grid.Row="0"
+                   Text="🛒 Point of Sale"
                    FontSize="34"
                    FontWeight="Bold"
+                   VerticalAlignment="Top"
                    Foreground="{StaticResource TextDarkBrush}"/>
 
-        <StackPanel Grid.Row="1">
+        <!-- Barcode -->
+        <StackPanel Grid.Row="1"
+                    VerticalAlignment="Center">
+
             <TextBlock Text="Scan Barcode"
                        FontSize="15"
                        Foreground="{StaticResource TextMutedBrush}"/>
 
             <TextBox x:Name="BarcodeTextBox"
-                     Height="45"
+                     Height="44"
                      FontSize="20"
+                     Margin="0,6,0,0"
                      Style="{StaticResource ModernTextBoxStyle}"
                      KeyDown="BarcodeTextBox_KeyDown"/>
+
         </StackPanel>
 
+        <!-- Cart -->
         <DataGrid x:Name="CartDataGrid"
                   Grid.Row="2"
                   AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  Margin="0,10,0,15">
+                  CellEditEnding="CartDataGrid_CellEditEnding"
+                  IsReadOnly="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  RowHeight="44"
+                  ColumnHeaderHeight="40"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
+                  Margin="0,10,0,10">
 
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*"/>
-                <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="120"/>
-                <DataGridTextColumn Header="Price" Binding="{Binding UnitPrice}" Width="140"/>
-                <DataGridTextColumn Header="Total" Binding="{Binding LineTotal}" Width="160"/>
+
+                <DataGridTextColumn Header="Product"
+                                    Binding="{Binding ProductName}"
+                                    Width="*"
+                                    MinWidth="300"
+                                    IsReadOnly="True"/>
+
+                <DataGridTextColumn Header="Qty"
+                                    Width="90">
+                    <DataGridTextColumn.Binding>
+                        <Binding Path="Quantity"
+                                 Mode="TwoWay"
+                                 UpdateSourceTrigger="Explicit"/>
+                    </DataGridTextColumn.Binding>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn Header="Price"
+                                    Binding="{Binding UnitPrice, StringFormat=GH₵{0:N2}}"
+                                    Width="140"
+                                    IsReadOnly="True"/>
+
+                <DataGridTextColumn Header="Total"
+                                    Binding="{Binding LineTotal, StringFormat=GH₵{0:N2}}"
+                                    Width="150"
+                                    IsReadOnly="True"/>
+
+                <!-- Increase -->
+                <DataGridTemplateColumn Header="Add"
+                                        Width="75"
+                                        IsReadOnly="True">
+
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+
+                            <Button Content="＋"
+                                    Width="42"
+                                    Height="30"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Background="#16A34A"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Increase quantity"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Click="IncreaseQuantityButton_Click">
+
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="IncreaseBorder"
+                                                Background="{TemplateBinding Background}"
+                                                CornerRadius="7"
+                                                Padding="4">
+
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                              VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver"
+                                                     Value="True">
+                                                <Setter TargetName="IncreaseBorder"
+                                                        Property="Opacity"
+                                                        Value="0.82"/>
+                                            </Trigger>
+
+                                            <Trigger Property="IsPressed"
+                                                     Value="True">
+                                                <Setter TargetName="IncreaseBorder"
+                                                        Property="Opacity"
+                                                        Value="0.65"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+
+                            </Button>
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+                <!-- Decrease -->
+                <DataGridTemplateColumn Header="Reduce"
+                                        Width="75"
+                                        IsReadOnly="True">
+
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+
+                            <Button Content="−"
+                                    Width="42"
+                                    Height="30"
+                                    FontSize="18"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Background="#F59E0B"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Decrease quantity"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Click="DecreaseQuantityButton_Click">
+
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="DecreaseBorder"
+                                                Background="{TemplateBinding Background}"
+                                                CornerRadius="7"
+                                                Padding="4">
+
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                              VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver"
+                                                     Value="True">
+                                                <Setter TargetName="DecreaseBorder"
+                                                        Property="Opacity"
+                                                        Value="0.82"/>
+                                            </Trigger>
+
+                                            <Trigger Property="IsPressed"
+                                                     Value="True">
+                                                <Setter TargetName="DecreaseBorder"
+                                                        Property="Opacity"
+                                                        Value="0.65"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+
+                            </Button>
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+                <!-- Delete -->
+                <DataGridTemplateColumn Header="Delete"
+                                        Width="85"
+                                        IsReadOnly="True">
+
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+
+                            <Button Content="🗑"
+                                    Width="44"
+                                    Height="30"
+                                    FontSize="15"
+                                    Foreground="White"
+                                    Background="#DC2626"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Remove item"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Click="RemoveCartItemButton_Click">
+
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="DeleteBorder"
+                                                Background="{TemplateBinding Background}"
+                                                CornerRadius="7"
+                                                Padding="4">
+
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                              VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver"
+                                                     Value="True">
+                                                <Setter TargetName="DeleteBorder"
+                                                        Property="Opacity"
+                                                        Value="0.82"/>
+                                            </Trigger>
+
+                                            <Trigger Property="IsPressed"
+                                                     Value="True">
+                                                <Setter TargetName="DeleteBorder"
+                                                        Property="Opacity"
+                                                        Value="0.65"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+
+                            </Button>
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
             </DataGrid.Columns>
         </DataGrid>
 
+        <!-- Payment Summary -->
         <Border Grid.Row="3"
                 Background="{StaticResource CardBrush}"
                 CornerRadius="14"
-                Padding="20">
+                Padding="22"
+                Margin="0,0,0,8">
 
             <Grid>
+
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="320"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0">
+                <!-- Total -->
+                <StackPanel Grid.Column="0"
+                            VerticalAlignment="Center">
+
                     <TextBlock Text="TOTAL"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               FontSize="15"/>
+                               FontSize="15"
+                               Foreground="{StaticResource TextMutedBrush}"/>
 
                     <TextBlock x:Name="TotalTextBlock"
                                Text="GH₵0.00"
                                FontSize="34"
                                FontWeight="Bold"
+                               Margin="0,8,0,0"
                                Foreground="{StaticResource SecondaryBrush}"/>
+
                 </StackPanel>
 
-                <StackPanel Grid.Column="1">
-                    <TextBlock Text="Cash Received"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               FontSize="15"/>
+                <!-- Payment -->
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Top" Margin="0,-3,0,0">
+
+                    <TextBlock Text="Payment Method"
+                               FontSize="15"
+                               Foreground="{StaticResource TextMutedBrush}"/>
+
+                    <ComboBox x:Name="PaymentMethodComboBox"
+                              Height="32"
+                              Margin="0,1,0,10"
+                              SelectedIndex="0"
+                              SelectionChanged="PaymentMethodComboBox_SelectionChanged">
+
+                        <ComboBoxItem Content="Cash"/>
+                        <ComboBoxItem Content="Mobile Money"/>
+                        <ComboBoxItem Content="Card"/>
+
+                    </ComboBox>
+                    <TextBlock x:Name="AmountReceivedLabel"
+                               Text="Amount Received"
+                               FontSize="15"
+                               Foreground="{StaticResource TextMutedBrush}"/>
 
                     <TextBox x:Name="CashReceivedTextBox"
-                             Width="220"
-                             Height="40"
+                             Height="39"
                              FontSize="18"
-                             HorizontalAlignment="Left"
-                             Margin="0,8,0,0"
+                             Margin="0,-1,0,0"
+                             VerticalContentAlignment="Center"
                              TextChanged="CashReceivedTextBox_TextChanged"/>
+
                 </StackPanel>
 
-                <StackPanel Grid.Column="2">
+                <!-- Change -->
+                <StackPanel Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Margin="40,0,0,0">
+
                     <TextBlock Text="CHANGE"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               FontSize="15"/>
+                               FontSize="15"
+                               Foreground="{StaticResource TextMutedBrush}"/>
 
                     <TextBlock x:Name="ChangeTextBlock"
                                Text="GH₵0.00"
                                FontSize="34"
                                FontWeight="Bold"
+                               Margin="0,8,0,0"
                                Foreground="{StaticResource PrimaryBrush}"/>
+
                 </StackPanel>
+
             </Grid>
         </Border>
 
+        <!-- Bottom Actions -->
         <StackPanel Grid.Row="4"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center">
+            Orientation="Horizontal"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center">
 
-            <Button Content="Complete Sale"
-                    Width="180"
-                    Height="55"
-                    Margin="0,0,15,0"
-                    Style="{StaticResource PrimaryButtonStyle}"
-                    Click="CompleteSaleButton_Click"/>
+            <Button x:Name="CompleteSaleButton"
+            Content="Complete Sale"
+            Width="180"
+            Height="55"
+            Margin="0,0,15,0"
+            Style="{StaticResource PrimaryButtonStyle}"
+            Click="CompleteSaleButton_Click"/>
 
-            <Button Content="Cancel Sale"
-                    Width="180"
-                    Height="55"
-                    Style="{StaticResource DangerButtonStyle}"
-                    Click="CancelSaleButton_Click"/>
+            <Button x:Name="CancelSaleButton"
+            Content="Cancel Sale"
+            Width="180"
+            Height="55"
+            Margin="0,0,15,0"
+            Style="{StaticResource DangerButtonStyle}"
+            Click="CancelSaleButton_Click"/>
 
-            <Button Content="Remove Item"
-                    Width="180"
-                    Height="55"
-                    Margin="15,0,0,0"
-                    Style="{StaticResource DangerButtonStyle}"
-                    Click="RemoveItemButton_Click"/>
+            <Button x:Name="RemoveSelectedButton"
+            Content="Remove Selected"
+            Width="180"
+            Height="55"
+            Style="{StaticResource DangerButtonStyle}"
+            Click="RemoveItemButton_Click"/>
+
         </StackPanel>
+
     </Grid>
 </Window>

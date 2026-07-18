@@ -1,6 +1,4 @@
-﻿using System.Net.ServerSentEvents;
-
-namespace IPMAN.Domain.Entities;
+﻿namespace IPMAN.Domain.Entities;
 
 public class Sale
 {
@@ -15,6 +13,8 @@ public class Sale
     public decimal CashReceived { get; set; }
 
     public decimal ChangeGiven { get; set; }
+
+    public string PaymentMethod { get; set; } = "Cash";
 
     public ICollection<SaleItem> SaleItems { get; set; }
         = new List<SaleItem>();

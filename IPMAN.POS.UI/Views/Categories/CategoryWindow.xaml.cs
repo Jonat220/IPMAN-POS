@@ -2,128 +2,432 @@
 using IPMAN.Domain.Entities;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace IPMAN.POS.UI.Views.Categories;
 
 public partial class CategoryWindow : Window
 {
     private readonly ICategoryService _categoryService;
+
+    private List<Category> _categories = new();
     private Category? _selectedCategory;
 
-    public CategoryWindow(ICategoryService categoryService)
+    private bool _isLoading;
+    private bool _isSaving;
+
+    public CategoryWindow(
+        ICategoryService categoryService)
     {
         InitializeComponent();
+
         _categoryService = categoryService;
-        LoadCategories();
+
+        Loaded += CategoryWindow_Loaded;
     }
 
-    private async void LoadCategories()
+    private async void CategoryWindow_Loaded(
+        object sender,
+        RoutedEventArgs e)
     {
-        var categories = await _categoryService.GetAllAsync();
+        Loaded -= CategoryWindow_Loaded;
 
-        string searchText = SearchTextBox.Text.Trim().ToLower();
+        await LoadCategoriesAsync();
 
-        if (!string.IsNullOrWhiteSpace(searchText))
+        CategoryNameTextBox.Focus();
+    }
+
+    private async Task LoadCategoriesAsync()
+    {
+        if (_isLoading)
+            return;
+
+        try
         {
-            categories = categories
-                .Where(c => c.Name.ToLower().Contains(searchText))
-                .ToList();
+            _isLoading = true;
+            Mouse.OverrideCursor = Cursors.Wait;
+
+            _categories =
+                await _categoryService.GetAllAsync();
+
+            ApplySearchFilter();
         }
-
-        CategoriesDataGrid.ItemsSource = categories;
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Categories could not be loaded.\n\n{ex.Message}",
+                "Category Load Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            Mouse.OverrideCursor = null;
+            _isLoading = false;
+        }
     }
 
-    private async void AddButton_Click(object sender, RoutedEventArgs e)
+    private async void AddButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
-        string name = CategoryNameTextBox.Text.Trim();
+        if (_isSaving)
+            return;
 
-        if (string.IsNullOrWhiteSpace(name))
+        if (!TryGetCategoryName(
+                out string categoryName))
         {
-            MessageBox.Show("Please enter category name.");
             return;
         }
 
         try
         {
-            await _categoryService.AddAsync(name);
+            SetOperationState(true);
+
+            await _categoryService.AddAsync(
+                categoryName);
+
+            MessageBox.Show(
+                $"Category '{categoryName}' added successfully.",
+                "Category Added",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            ClearControls();
+
+            await LoadCategoriesAsync();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Duplicate Category",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            MessageBox.Show(
+                ex.Message,
+                "Category Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
-
-        CategoryNameTextBox.Clear();
-        LoadCategories();
+        finally
+        {
+            SetOperationState(false);
+        }
     }
 
-    private async void UpdateButton_Click(object sender, RoutedEventArgs e)
+    private async void UpdateButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
+        if (_isSaving)
+            return;
+
         if (_selectedCategory == null)
         {
-            MessageBox.Show("Please select a category.");
+            MessageBox.Show(
+                "Please select a category to update.",
+                "No Category Selected",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
             return;
         }
 
-        _selectedCategory.Name = CategoryNameTextBox.Text.Trim();
+        if (!TryGetCategoryName(
+                out string categoryName))
+        {
+            return;
+        }
 
-        await _categoryService.UpdateAsync(_selectedCategory);
+        var categoryToUpdate = new Category
+        {
+            Id = _selectedCategory.Id,
+            Name = categoryName,
+            IsActive = _selectedCategory.IsActive
+        };
 
-        CategoryNameTextBox.Clear();
-        _selectedCategory = null;
-        LoadCategories();
+        try
+        {
+            SetOperationState(true);
+
+            await _categoryService.UpdateAsync(
+                categoryToUpdate);
+
+            MessageBox.Show(
+                $"Category '{categoryName}' updated successfully.",
+                "Category Updated",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            ClearControls();
+
+            await LoadCategoriesAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                ex.Message,
+                "Category Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            SetOperationState(false);
+        }
     }
 
-    private async void DeleteButton_Click(object sender, RoutedEventArgs e)
+    private async void DeleteButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
+        if (_isSaving)
+            return;
+
         if (_selectedCategory == null)
         {
-            MessageBox.Show("Please select a category.");
+            MessageBox.Show(
+                "Please select a category to deactivate.",
+                "No Category Selected",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
             return;
         }
 
-        var result = MessageBox.Show(
-            $"Are you sure you want to delete '{_selectedCategory.Name}'?",
-            "Confirm Delete",
+        var confirmation = MessageBox.Show(
+            $"Deactivate '{_selectedCategory.Name}'?\n\n" +
+            "The category will no longer appear in active category lists.",
+            "Confirm Category Deactivation",
             MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
+            MessageBoxImage.Warning);
 
-        if (result != MessageBoxResult.Yes)
+        if (confirmation != MessageBoxResult.Yes)
             return;
 
-        await _categoryService.DeleteAsync(_selectedCategory);
+        string categoryName =
+            _selectedCategory.Name;
 
-        CategoryNameTextBox.Clear();
-        _selectedCategory = null;
-
-        LoadCategories();
-    }
-
-    private void CategoriesDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        _selectedCategory = CategoriesDataGrid.SelectedItem as Category;
-
-        if (_selectedCategory != null)
+        try
         {
-            CategoryNameTextBox.Text = _selectedCategory.Name;
+            SetOperationState(true);
+
+            await _categoryService.DeleteAsync(
+                _selectedCategory);
+
+            MessageBox.Show(
+                $"Category '{categoryName}' has been deactivated.",
+                "Category Deactivated",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            ClearControls();
+
+            await LoadCategoriesAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                ex.Message,
+                "Category Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            SetOperationState(false);
         }
     }
-    private void ClearButton_Click(object sender, RoutedEventArgs e)
+
+    private void CategoriesDataGrid_SelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+    {
+        _selectedCategory =
+            CategoriesDataGrid.SelectedItem
+                as Category;
+
+        bool hasSelection =
+            _selectedCategory != null;
+
+        UpdateCategoryButton.IsEnabled =
+            hasSelection && !_isSaving;
+
+        DeleteCategoryButton.IsEnabled =
+            hasSelection && !_isSaving;
+
+        if (_selectedCategory == null)
+            return;
+
+        CategoryNameTextBox.Text =
+            _selectedCategory.Name;
+
+        CategoryNameTextBox.Focus();
+        CategoryNameTextBox.SelectAll();
+    }
+
+    private void ClearButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        ClearControls();
+    }
+
+    private void ClearControls()
     {
         CategoryNameTextBox.Clear();
-        SearchTextBox.Clear();
 
-        CategoriesDataGrid.SelectedItem = null;
-        _selectedCategory = null;
+        CategoriesDataGrid.SelectedItem =
+            null;
 
-        LoadCategories();
+        _selectedCategory =
+            null;
+
+        UpdateCategoryButton.IsEnabled =
+            false;
+
+        DeleteCategoryButton.IsEnabled =
+            false;
 
         CategoryNameTextBox.Focus();
     }
 
-    private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    private bool TryGetCategoryName(
+        out string categoryName)
     {
-        LoadCategories();
+        categoryName =
+            CategoryNameTextBox.Text.Trim();
+
+        if (string.IsNullOrWhiteSpace(
+                categoryName))
+        {
+            ShowValidationMessage(
+                "Enter the category name.");
+
+            return false;
+        }
+
+        if (categoryName.Length < 2)
+        {
+            ShowValidationMessage(
+                "Category name must contain at least 2 characters.");
+
+            return false;
+        }
+
+        if (categoryName.Length > 100)
+        {
+            ShowValidationMessage(
+                "Category name cannot exceed 100 characters.");
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ShowValidationMessage(
+        string message)
+    {
+        MessageBox.Show(
+            message,
+            "Invalid Category",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
+
+        CategoryNameTextBox.Focus();
+        CategoryNameTextBox.SelectAll();
+    }
+
+    private void SearchTextBox_TextChanged(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        ApplySearchFilter();
+    }
+
+    private void ApplySearchFilter()
+    {
+        string searchText =
+            SearchTextBox.Text.Trim();
+
+        List<Category> filteredCategories;
+
+        if (string.IsNullOrWhiteSpace(
+                searchText))
+        {
+            filteredCategories =
+                _categories;
+        }
+        else
+        {
+            filteredCategories =
+                _categories
+                    .Where(category =>
+                        category.Name.Contains(
+                            searchText,
+                            StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+        }
+
+        CategoriesDataGrid.ItemsSource =
+            filteredCategories;
+
+        CategoryCountTextBlock.Text =
+            filteredCategories.Count == 1
+                ? "1 category"
+                : $"{filteredCategories.Count:N0} categories";
+    }
+
+    private void SetOperationState(
+        bool isRunning)
+    {
+        _isSaving =
+            isRunning;
+
+        bool hasSelection =
+            _selectedCategory != null;
+
+        AddCategoryButton.IsEnabled =
+            !isRunning;
+
+        UpdateCategoryButton.IsEnabled =
+            !isRunning && hasSelection;
+
+        DeleteCategoryButton.IsEnabled =
+            !isRunning && hasSelection;
+
+        ClearCategoryButton.IsEnabled =
+            !isRunning;
+
+        CategoryNameTextBox.IsEnabled =
+            !isRunning;
+
+        CategoriesDataGrid.IsEnabled =
+            !isRunning;
+
+        Mouse.OverrideCursor =
+            isRunning
+                ? Cursors.Wait
+                : null;
+    }
+
+    private void CategoryNameTextBox_KeyDown(
+        object sender,
+        KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+
+        e.Handled = true;
+
+        if (_selectedCategory == null)
+        {
+            AddCategoryButton.RaiseEvent(
+                new RoutedEventArgs(
+                    Button.ClickEvent));
+        }
+        else
+        {
+            UpdateCategoryButton.RaiseEvent(
+                new RoutedEventArgs(
+                    Button.ClickEvent));
+        }
     }
 }

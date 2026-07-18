@@ -7,6 +7,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.0" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.5" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.9">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -15,27 +17,20 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.9" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="appsettings.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
+	<ItemGroup>
+		<None Update="appsettings.json">
+			<CopyToOutputDirectory>
+Always
+</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Assets\" />
-    <Folder Include="Controls\" />
-    <Folder Include="Views\Products\Barcode\" />
-    <Folder Include="Views\Products\Category\" />
-    <Folder Include="Views\Products\Cost Price\" />
-    <Folder Include="Views\Products\Product List\" />
-    <Folder Include="Views\Products\Search\" />
-    <Folder Include="Views\Products\Reorder Level\" />
-    <Folder Include="Views\Products\Stock Quantity\" />
-    <Folder Include="Views\Products\Selling Price\" />
-    <Folder Include="Views\Products\Product Name\" />
-    <Folder Include="Views\Settings\" />
+    <Folder Include="Assets\Branding\" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -44,6 +39,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+	  
   </PropertyGroup>
-
+	<ItemGroup>
+		<Resource Include="Assets\Branding\ShopMaster.ico" />
+		<Resource Include="Assets\Branding\ShopMaster_Logo.png" />
+	</ItemGroup>
 </Project>

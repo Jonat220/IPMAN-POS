@@ -10,5 +10,14 @@ public class CartItem
 
     public int Quantity { get; set; }
 
-    public decimal LineTotal => UnitPrice * Quantity;
+    // Percentage discount (0–100)
+    public decimal DiscountPercent { get; set; }
+
+    // Amount deducted from one line
+    public decimal DiscountAmount =>
+        (UnitPrice * Quantity) * (DiscountPercent / 100);
+
+    // Final total after discount
+    public decimal LineTotal =>
+        (UnitPrice * Quantity) - DiscountAmount;
 }

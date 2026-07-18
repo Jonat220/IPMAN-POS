@@ -1,8 +1,11 @@
 ﻿namespace IPMAN.Application.Services;
+using IPMAN.Application.Models;
 
 public interface IDashboardService
 {
-    Task<int> GetCategoryCountAsync();
+    Task<int> GetProductCountAsync();
+
+    Task<int> GetLowStockCountAsync();
 
     Task<decimal> GetTodaySalesAsync();
 
@@ -13,4 +16,10 @@ public interface IDashboardService
     Task<string> GetBestSellingProductAsync();
 
     Task<List<string>> GetLowStockProductsAsync();
+
+    Task<List<DailySalesChartItem>> GetLast7DaysSalesAsync();
+
+    Task<List<PaymentChartItem>> GetPaymentBreakdownAsync();
+
+    Task<List<ProductSalesChartItem>> GetTopSellingProductsAsync();
 }

@@ -1,9 +1,15 @@
 ﻿<Window x:Class="IPMAN.POS.UI.Views.Suppliers.SupplierWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Supplier Management"
+        xmlns:controls="clr-namespace:IPMAN.POS.UI.Controls"
+        Title="ShopMaster POS - Supplier Management"
+        Icon="pack://application:,,,/IPMAN.POS.UI;component/Assets/Branding/ShopMaster.ico"
         Height="700"
         Width="1100"
+        MinHeight="620"
+        MinWidth="950"
+        WindowState="Maximized"
+        ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
         Background="#F5F7FA">
 
@@ -17,89 +23,171 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Supplier Management"
-                   FontSize="28"
-                   FontWeight="Bold"/>
+        <!-- Header -->
+        <StackPanel Grid.Row="0">
 
-        <Grid Grid.Row="1">
+            <TextBlock Text="🚚 Supplier Management"
+                       FontSize="28"
+                       FontWeight="Bold"/>
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+            <TextBlock Text="Create and manage product suppliers"
+                       FontSize="13"
+                       Foreground="#6B7280"
+                       Margin="0,3,0,0"/>
 
-            <StackPanel Margin="0,0,15,0">
+        </StackPanel>
 
-                <TextBlock Text="Supplier Name"/>
-                <TextBox x:Name="SupplierNameTextBox"
-                         Style="{StaticResource ModernTextBoxStyle}"/>
+        <!-- Supplier Form -->
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#D1D5DB"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="20"
+                Margin="0,0,0,10">
 
-                <TextBlock Text="Contact Person"/>
-                <TextBox x:Name="ContactPersonTextBox"
-                         Style="{StaticResource ModernTextBoxStyle}"/>
+            <Grid>
 
-                <TextBlock Text="Phone Number"/>
-                <TextBox x:Name="PhoneNumberTextBox"
-                         Style="{StaticResource ModernTextBoxStyle}"/>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="25"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-            </StackPanel>
+                <StackPanel Grid.Column="0">
 
-            <StackPanel Grid.Column="1">
+                    <TextBlock Text="Supplier Name"
+                               FontWeight="SemiBold"/>
 
-                <TextBlock Text="Email"/>
-                <TextBox x:Name="EmailTextBox"
-                         Style="{StaticResource ModernTextBoxStyle}"/>
+                    <TextBox x:Name="SupplierNameTextBox"
+                             MaxLength="150"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             KeyDown="SupplierNameTextBox_KeyDown"/>
 
-                <TextBlock Text="Address"/>
-                <TextBox x:Name="AddressTextBox"
-                         Height="90"
-                         TextWrapping="Wrap"
-                         AcceptsReturn="True"/>
+                    <TextBlock Text="Contact Person"
+                               FontWeight="SemiBold"/>
 
-            </StackPanel>
+                    <TextBox x:Name="ContactPersonTextBox"
+                             MaxLength="150"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             KeyDown="ContactPersonTextBox_KeyDown"/>
 
-        </Grid>
+                    <TextBlock Text="Phone Number"
+                               FontWeight="SemiBold"/>
 
+                    <TextBox x:Name="PhoneNumberTextBox"
+                             MaxLength="30"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             KeyDown="PhoneNumberTextBox_KeyDown"/>
+
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+
+                    <TextBlock Text="Email"
+                               FontWeight="SemiBold"/>
+
+                    <TextBox x:Name="EmailTextBox"
+                             MaxLength="200"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             KeyDown="EmailTextBox_KeyDown"/>
+
+                    <TextBlock Text="Address"
+                               FontWeight="SemiBold"/>
+
+                    <TextBox x:Name="AddressTextBox"
+                             Height="110"
+                             MaxLength="300"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"/>
+
+                </StackPanel>
+
+            </Grid>
+
+        </Border>
+
+        <!-- Action Buttons -->
         <StackPanel Grid.Row="2"
-                    Orientation="Horizontal">
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center">
 
-            <Button Content="Add"
+            <Button x:Name="AddSupplierButton"
+                    Content="Add"
                     Width="120"
+                    Height="42"
                     Margin="0,0,10,0"
                     Style="{StaticResource PrimaryButtonStyle}"
                     Click="AddButton_Click"/>
 
-            <Button Content="Update"
+            <Button x:Name="UpdateSupplierButton"
+                    Content="Update"
                     Width="120"
+                    Height="42"
                     Margin="0,0,10,0"
+                    IsEnabled="False"
                     Style="{StaticResource PrimaryButtonStyle}"
                     Click="UpdateButton_Click"/>
 
-            <Button Content="Delete"
+            <Button x:Name="DeleteSupplierButton"
+                    Content="Delete"
                     Width="120"
+                    Height="42"
                     Margin="0,0,10,0"
+                    IsEnabled="False"
                     Style="{StaticResource DangerButtonStyle}"
                     Click="DeleteButton_Click"/>
 
-            <Button Content="Clear"
+            <Button x:Name="ClearSupplierButton"
+                    Content="Clear"
                     Width="120"
+                    Height="42"
                     Style="{StaticResource PrimaryButtonStyle}"
                     Click="ClearButton_Click"/>
 
         </StackPanel>
 
-        <TextBox x:Name="SearchTextBox"
-         Grid.Row="3"
-         Width="300"
-         HorizontalAlignment="Left"
-         Margin="0,0,0,10"
-         Style="{StaticResource ModernTextBoxStyle}"
-         TextChanged="SearchTextBox_TextChanged"/>
+        <!-- Search and Record Count -->
+        <Grid Grid.Row="3">
 
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <controls:SearchBox x:Name="SearchTextBox"
+                                Grid.Column="0"
+                                Width="390"
+                                Height="44"
+                                HorizontalAlignment="Left"
+                                Placeholder="Search supplier, contact, phone, email or address..."
+                                SearchTextChanged="SearchTextBox_TextChanged"/>
+
+            <TextBlock x:Name="SupplierCountTextBlock"
+                       Grid.Column="2"
+                       Text="0 suppliers"
+                       FontSize="13"
+                       Foreground="#6B7280"
+                       VerticalAlignment="Center"/>
+
+        </Grid>
+
+        <!-- Suppliers Grid -->
         <DataGrid x:Name="SuppliersDataGrid"
                   Grid.Row="4"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  RowHeight="40"
+                  ColumnHeaderHeight="40"
+                  AlternatingRowBackground="#F8FAFC"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
                   SelectionChanged="SuppliersDataGrid_SelectionChanged">
 
             <DataGrid.Columns>
@@ -122,12 +210,12 @@
 
                 <DataGridTextColumn Header="Address"
                                     Binding="{Binding Address}"
-                                    Width="*"/>
+                                    Width="*"
+                                    MinWidth="240"/>
 
             </DataGrid.Columns>
 
         </DataGrid>
 
     </Grid>
-
 </Window>

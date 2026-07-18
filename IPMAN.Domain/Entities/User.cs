@@ -19,4 +19,7 @@ public class User
     public Role Role { get; set; } = null!;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public ICollection<StockMovement> StockMovements { get; set; }
+    = new List<StockMovement>();
 }

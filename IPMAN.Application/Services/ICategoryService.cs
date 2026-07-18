@@ -6,9 +6,12 @@ public interface ICategoryService
 {
     Task<List<Category>> GetAllAsync();
 
-    Task AddAsync(string name);
+    Task AddAsync(
+        string name);
 
-    Task UpdateAsync(Category category);
+    Task UpdateAsync(
+        Category category);
 
-    Task DeleteAsync(Category category);
+    Task DeleteAsync(
+        Category category);
 }

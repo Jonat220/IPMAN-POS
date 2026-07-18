@@ -16,4 +16,12 @@ public interface IProductService
     Task UpdateAsync(Product product);
 
     Task DeleteAsync(Product product);
+
+    Task<Product?> GetByIdAsync(int productId);
+
+    Task<List<Product>> GetLowStockProductsAsync();
+
+    Task<int> GetTotalProductsCountAsync();
+
+    Task<int> GetOutOfStockCountAsync();
 }

@@ -6,13 +6,19 @@ public interface ISupplierService
 {
     Task<List<Supplier>> GetAllAsync();
 
-    Task<List<Supplier>> SearchAsync(string searchText);
+    Task<List<Supplier>> SearchAsync(
+        string searchText);
 
-    Task AddAsync(Supplier supplier);
+    Task AddAsync(
+        Supplier supplier);
 
-    Task UpdateAsync(Supplier supplier);
+    Task UpdateAsync(
+        Supplier supplier);
 
-    Task DeleteAsync(Supplier supplier);
+    Task DeleteAsync(
+        Supplier supplier);
 
-    Task<bool> SupplierExistsAsync(string supplierName);
+    Task<bool> SupplierExistsAsync(
+        string supplierName,
+        int? excludeSupplierId = null);
 }
