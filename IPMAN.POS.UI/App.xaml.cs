@@ -30,13 +30,15 @@ public partial class App : System.Windows.Application
             TaskScheduler_UnobservedTaskException;
 
         AppHost = Host.CreateDefaultBuilder()
-            .ConfigureAppConfiguration((context, configuration) =>
-            {
-                configuration.AddJsonFile(
-                    "appsettings.json",
-                    optional: true,
-                    reloadOnChange: false);
-            })
+           .ConfigureAppConfiguration((context, configuration) =>
+           {
+               configuration.SetBasePath(AppContext.BaseDirectory);
+
+               configuration.AddJsonFile(
+                   "appsettings.json",
+                   optional: false,
+                   reloadOnChange: false);
+           })
             .ConfigureServices((context, services) =>
             {
                 string connectionString =

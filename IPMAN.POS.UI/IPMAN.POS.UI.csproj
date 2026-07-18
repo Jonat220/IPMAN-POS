@@ -22,10 +22,8 @@
 
 	<ItemGroup>
 		<None Update="appsettings.json">
-			<CopyToOutputDirectory>
-Always
-</CopyToOutputDirectory>
-			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
 		</None>
 	</ItemGroup>
 
